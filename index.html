@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBPPP PP1 — GPK HEM · Borang & Rubrik</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#0b1324; --muted:#667085; --line:#e6ecf4;
+  --brand:#2d7cf5; --good:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  --chip:#eef3ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;gap:.75rem;padding:10px 14px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+main{max-width:1000px;margin:18px auto;padding:0 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:center}
+.toolbar{position:sticky;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.ghost{background:#fff}
+.badge{display:inline-block;background:var(--chip);padding:3px 8px;border-radius:999px;font-size:12px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px}
+.sec-head h3{margin:0;font-size:14px}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{border:1px solid var(--line);padding:8px;vertical-align:top}
+.table th{background:#fafbff;text-align:left;font-size:12px;color:#3b4458}
+.table td code{background:#f2f5ff;padding:2px 6px;border-radius:6px}
+.table input{padding:8px}
+.total-line{text-align:right;font-weight:600}
+.grid-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.summary-card{border:1px dashed var(--line);border-radius:10px;padding:10px;background:#fcfdff}
+.note{color:#5b6479;font-size:12px}
+hr.sep{border:none;border-top:1px dashed var(--line);margin:12px 0}
+@media print{
+  header,.toolbar,.no-print{display:none !important}
+  main{max-width:none;margin:0;padding:0}
+  .card{border:0;page-break-inside:avoid}
+  .table th,.table td{border-color:#ddd}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>PBPPP PP1 — GPK HEM</h1>
+      <div class="sub">Borang penilaian dengan rubrik boleh ubah · Simpan automatik dalam peranti</div>
+    </div>
+    <div class="badge" id="status">Tidak disimpan</div>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <div class="row">
+      <div>
+        <label>Nama Pegawai Dinilai</label>
+        <input id="nama" placeholder="cth: Mazlee bin Muhammad">
+      </div>
+      <div>
+        <label>Jawatan</label>
+        <input id="jawatan" value="GPK Hal Ehwal Murid">
+      </div>
+      <div>
+        <label>Fasa Penilaian</label>
+        <select id="fasa">
+          <option>Penilaian Pertengahan Tahun</option>
+          <option>Penilaian Akhir Tahun</option>
+        </select>
+      </div>
+      <div>
+        <label>Tarikh</label>
+        <input id="tarikh" type="date">
+      </div>
+      <div>
+        <label>PP1 (Pegawai Penilai 1)</label>
+        <input id="pp1" placeholder="Nama PP1">
+      </div>
+      <div>
+        <label>PP2 (Pegawai Penilai 2) — Opsyen</label>
+        <input id="pp2" placeholder="Nama PP2">
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head">
+      <h3>Rubrik & Item (1–5) · Berat %</h3>
+      <div class="note">Tambah/ubah item mengikut keperluan. Jumlah berat keseluruhan disaran 100%.</div>
+    </div>
+    <div id="rubrik"></div>
+    <hr class="sep">
+    <div class="grid-sum" id="overall"></div>
+  </section>
+
+  <section class="card">
+    <h3>Import / Export</h3>
+    <div class="row">
+      <div>
+        <button class="ghost" id="btnExportJSON">Eksport JSON</button>
+        <button class="ghost" id="btnExportCSV">Eksport CSV</button>
+      </div>
+      <div>
+        <input type="file" id="fileImport" accept=".json" class="no-print">
+        <div class="note">Import JSON untuk memuat semula borang & rubrik khusus sekolah anda.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Nota</h3>
+    <ul>
+      <li>Skala skor 1 = sangat lemah, 5 = sangat baik. Boleh sesuaikan deskriptor ikut rubrik KPM.</li>
+      <li>Berat (%) mengikut keutamaan sekolah. Disaran jumlah keseluruhan ≈ 100%.</li>
+      <li>Semua data disimpan automatik di peranti (localStorage). Tiada muat naik ke pelayan.</li>
+      <li>Paparan cetak mesra A4. Gunakan butang <em>Cetak</em> di bawah.</li>
+    </ul>
+  </section>
+</main>
+
+<div class="toolbar">
+  <button class="primary" onclick="window.print()">Cetak</button>
+  <button id="btnAddSection">Tambah Seksyen (E…)</button>
+  <button id="btnAddItem">Tambah Item (A…)</button>
+  <button id="btnReset">Kosongkan</button>
+</div>
+
+<script>
+const el = (sel,root=document)=>root.querySelector(sel);
+const els = (sel,root=document)=>Array.from(root.querySelectorAll(sel));
+
+const state = {data: null};
+
+const initialData = {"meta": {"template": "PBPPP-PP1-GPKHEM", "version": "1.0", "seed_from": "CHE ROHANI col0"}, "header": {"nama": "", "jawatan": "GPK Hal Ehwal Murid", "fasa": "Penilaian Pertengahan Tahun", "tarikh": "", "pp1": "", "pp2": ""}, "rubrik": []};
+
+function load(){
+  const saved = localStorage.getItem('ppppp_pp1_gpkhem_v1');
+  state.data = saved ? JSON.parse(saved) : initialData;
+  render();
+}
+
+function save(){
+  localStorage.setItem('ppppp_pp1_gpkhem_v1', JSON.stringify(state.data));
+  el('#status').textContent = 'Disimpan';
+  setTimeout(()=>el('#status').textContent='Terkini', 600);
+}
+
+function bindHeader(){
+  ['nama','jawatan','fasa','tarikh','pp1','pp2'].forEach(id=>{
+    el('#'+id).value = state.data.header[id] || '';
+    el('#'+id).addEventListener('input', e=>{state.data.header[id]=e.target.value; save();});
+  });
+}
+
+function sectionTemplate(sec, idx){
+  let rows = sec.items.map((it, i) => `
+    <tr data-item="${it.id}">
+      <td style="width:16ch"><code>${it.code||''}</code></td>
+      <td>
+        <input value="${it.title||''}" placeholder="Butiran item" oninput="onItemTitle('${sec.section}','${it.id}',this.value)">
+      </td>
+      <td style="width:12ch">
+        <input type="number" min="0" step="0.5" value="${it.weight??0}" oninput="onItemWeight('${sec.section}','${it.id}',this.value)">
+      </td>
+      <td style="width:12ch">
+        <input type="number" min="1" max="5" step="1" value="${it.score??''}" oninput="onItemScore('${sec.section}','${it.id}',this.value)">
+      </td>
+      <td style="width:12ch" class="total-line">${calcWeighted(it).toFixed(2)}</td>
+      <td style="width:10ch">
+        <button onclick="dupItem('${sec.section}','${it.id}')">Klon</button>
+      </td>
+      <td style="width:10ch">
+        <button onclick="delItem('${sec.section}','${it.id}')">Padam</button>
+      </td>
+    </tr>
+  `).join('');
+
+  const sums = calcSection(sec);
+  return `
+  <div class="sec-head">
+    <h3>${sec.section}</h3>
+    <div>
+      <button onclick="renameSection('${sec.section}')">Tukar Nama</button>
+      <button onclick="deleteSection('${sec.section}')">Padam Seksyen</button>
+    </div>
+  </div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Kod</th><th>Butiran</th><th>Berat %</th><th>Skor 1–5</th><th>Skor × Berat</th><th colspan="2">Tindakan</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2" class="total-line">Jumlah berat seksyen</td>
+        <td class="total-line">${sums.weight.toFixed(2)}</td>
+        <td class="total-line">Purata skor</td>
+        <td class="total-line">${(sums.avgScore ?? 0).toFixed(2)}</td>
+        <td colspan="2"></td>
+      </tr>
+    </tfoot>
+  </table>
+  `;
+}
+
+function render(){
+  bindHeader();
+  // Rubrik
+  const host = el('#rubrik');
+  host.innerHTML = '';
+  state.data.rubrik.forEach((sec, idx)=>{
+    const box = document.createElement('div');
+    box.className='rub-sec';
+    box.innerHTML = sectionTemplate(sec, idx);
+    host.appendChild(box);
+  });
+  // Overall
+  const ov = calcOverall();
+  el('#overall').innerHTML = `
+    <div class="summary-card"><div class="sub">Jumlah Berat (%)</div><div style="font-size:20px;font-weight:700">${ov.totalWeight.toFixed(2)}</div></div>
+    <div class="summary-card"><div class="sub">Skor Berwajaran</div><div style="font-size:20px;font-weight:700">${ov.weightedScore.toFixed(2)}</div></div>
+    <div class="summary-card"><div class="sub">Purata Skor (1–5)</div><div style="font-size:20px;font-weight:700">${(ov.avgScore??0).toFixed(2)}</div></div>
+    <div class="summary-card"><div class="sub">Status</div><div style="font-size:20px;font-weight:700">${ov.totalWeight>=99.5 && ov.totalWeight<=100.5 ? 'SESUAI' : (ov.totalWeight<99.5?'Berat < 100%':'Berat > 100%')}</div></div>
+  `;
+}
+
+function calcWeighted(it){
+  const w = parseFloat(it.weight||0);
+  const s = parseFloat(it.score||0);
+  if(!w || !s) return 0;
+  // Convert 1–5 to proportion (out of 5), then multiply by weight
+  return (s/5)*w;
+}
+function calcSection(sec){
+  let weight=0, totalW=0, totalWS=0, scores=[];
+  sec.items.forEach(it=>{ 
+    const w=parseFloat(it.weight||0); const s=parseFloat(it.score||0);
+    weight+=w;
+    if(s){ scores.push(s); totalW+=w; totalWS+= (s/5)*w; }
+  });
+  const avgScore = scores.length? (scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+  return {weight, totalW, totalWS, avgScore};
+}
+function calcOverall(){
+  let totalWeight=0, totalWS=0, scores=[];
+  state.data.rubrik.forEach(sec=>{ 
+    sec.items.forEach(it=>{
+      totalWeight += parseFloat(it.weight||0);
+      const s=parseFloat(it.score||0); if(s) scores.push(s);
+      totalWS += calcWeighted(it);
+    });
+  });
+  const avgScore = scores.length? (scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+  return {totalWeight, weightedScore: totalWS, avgScore};
+}
+
+// Mutations
+function onItemTitle(sectionName, id, v){ findItem(sectionName,id).title = v; save(); }
+function onItemWeight(sectionName, id, v){ findItem(sectionName,id).weight = parseFloat(v)||0; save(); render(); }
+function onItemScore(sectionName, id, v){ findItem(sectionName,id).score = parseInt(v)||null; save(); render(); }
+
+function findSection(name){ return state.data.rubrik.find(s=>s.section===name); }
+function findItem(sectionName,id){ return findSection(sectionName).items.find(i=>i.id===id); }
+
+function renameSection(name){
+  const s = findSection(name);
+  const nv = prompt('Nama baharu seksyen:', s.section);
+  if(nv && nv.trim()){ s.section = nv.trim(); save(); render(); }
+}
+function deleteSection(name){
+  if(confirm('Padam seksyen ini?')){
+    state.data.rubrik = state.data.rubrik.filter(s=>s.section!==name);
+    save(); render();
+  }
+}
+function dupItem(sectionName,id){
+  const sec = findSection(sectionName);
+  const it = findItem(sectionName,id);
+  const clone = JSON.parse(JSON.stringify(it));
+  clone.id = Math.random().toString(36).slice(2,10);
+  sec.items.push(clone); save(); render();
+}
+function delItem(sectionName,id){
+  const sec = findSection(sectionName);
+  sec.items = sec.items.filter(i=>i.id!==id);
+  save(); render();
+}
+
+el('#btnAddSection').addEventListener('click', ()=>{
+  const name = prompt('Nama seksyen baharu (cth: E6 KOMPETENSI LAIN):','E6 ...');
+  if(!name) return;
+  state.data.rubrik.push({section:name, items:[]});
+  save(); render();
+});
+el('#btnAddItem').addEventListener('click', ()=>{
+  const secs = state.data.rubrik.map(s=>s.section);
+  const target = prompt('Tambah item pada seksyen mana?\n'+secs.join('\n'), secs[0]||'E1 ...');
+  if(!target) return;
+  const sec = findSection(target) || (state.data.rubrik[0]);
+  const code = prompt('Kod item (cth: A1.1):','A?.?');
+  const title = prompt('Butiran item:' ,'');
+  const weight = parseFloat(prompt('Berat (%):','5')||'5');
+  sec.items.push({id:Math.random().toString(36).slice(2,10), code, title, weight, score:null});
+  save(); render();
+});
+el('#btnReset').addEventListener('click', ()=>{
+  if(confirm('Kosongkan semua data?')){ localStorage.removeItem('ppppp_pp1_gpkhem_v1'); load(); }
+});
+
+// Export / Import
+el('#btnExportJSON').addEventListener('click', ()=>{
+  download('PBPPP_PP1_GPKHEM.json', JSON.stringify(state.data,null,2));
+});
+el('#btnExportCSV').addEventListener('click', ()=>{
+  const rows = [];
+  rows.push(['Seksyen','Kod','Butiran','Berat %','Skor','Skor×Berat']);
+  state.data.rubrik.forEach(sec=>{sec.items.forEach(it=>{
+    rows.push([sec.section, it.code||'', it.title||'', it.weight||0, it.score||'', calcWeighted(it).toFixed(2)]);
+  })});
+  download('PBPPP_PP1_GPKHEM.csv', rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\n'));
+});
+
+el('#fileImport').addEventListener('change', ev=>{
+  const f = ev.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = e=>{
+    try{ state.data = JSON.parse(e.target.result); save(); render(); }
+    catch(err){ alert('Fail tidak sah'); }
+  };
+  rd.readAsText(f);
+});
+
+function download(filename, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'}));
+  a.download = filename; a.click(); URL.revokeObjectURL(a.href);
+}
+
+window.addEventListener('beforeunload', save);
+document.addEventListener('DOMContentLoaded', load);
+</script>
+</body>
+</html>
